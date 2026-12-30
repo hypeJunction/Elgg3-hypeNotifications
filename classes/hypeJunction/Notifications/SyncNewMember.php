@@ -26,6 +26,9 @@ class SyncNewMember {
 			return;
 		}
 
-		\elgg_add_subscription($relationship->guid_one, 'notifysite', $relationship->guid_two);
+		$target = \get_entity($relationship->guid_two);
+		if ($target instanceof \ElggEntity) {
+			$target->addSubscription($relationship->guid_one, 'notifysite');
+		}
 	}
 }

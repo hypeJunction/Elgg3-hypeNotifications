@@ -38,7 +38,7 @@ $friends = elgg_get_entities([
 
 		foreach ($friends as $friend) {
 			foreach ($friends_methods as $method) {
-				elgg_add_subscription($user->guid, $method, $friend->guid);
+				$friend->addSubscription($user->guid, $method);
 			}
 		}
 	}
@@ -56,7 +56,7 @@ $groups = elgg_get_entities([
 
 		foreach ($groups as $group) {
 			foreach ($groups_methods as $method) {
-				elgg_add_subscription($user->guid, $method, $group->guid);
+				$group->addSubscription($user->guid, $method);
 			}
 		}
 	}
