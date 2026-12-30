@@ -32,7 +32,7 @@
     "guzzlehttp/guzzle": "^7.0",
     "sparkpost/sparkpost": "^2.1",
     "mailgun/mailgun-php": "^4.0",
-    "elgg/elgg": "~7.0.0"
+    "elgg/elgg": "^7.0"
   },
   "autoload": {
     "psr-4": {
