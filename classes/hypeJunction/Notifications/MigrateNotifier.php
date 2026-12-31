@@ -36,7 +36,10 @@ class MigrateNotifier extends AsynchronousUpgrade {
 	 * @return bool
 	 */
 	public function shouldBeSkipped(): bool {
-		return !$this->countItems();
+		// Never skip: Elgg leaves a skipped upgrade's entity uncompleted, so once the
+		// old notification objects are gone it stays 'pending' forever. With nothing
+		// to do the loop completes at once (processed >= count) and marks it done.
+		return false;
 	}
 
 	/**
