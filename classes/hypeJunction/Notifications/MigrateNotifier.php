@@ -22,7 +22,9 @@ class MigrateNotifier implements Batch {
 	 * @return int E.g. 2016123101
 	 */
 	public function getVersion(): int {
-		return 20180308000;
+		// Was 20180308000: eleven digits, which Elgg rejects (yyyymmddnn), so the
+		// upgrade could never be run or completed.
+		return 2018030800;
 	}
 
 	/**
@@ -53,7 +55,8 @@ class MigrateNotifier implements Batch {
 	 * @return bool
 	 */
 	public function needsIncrementOffset(): bool {
-		return true;
+		// run() deletes what it migrates, so the remaining count is the progress.
+		return false;
 	}
 
 	/**
@@ -71,7 +74,8 @@ $count = \elgg_get_entities([
 			'count' => true,
 		]);
 
-		return $count;
+
+		return (int) $count + count($this->staleUpgradeEntities());
 	}
 
 	/**
@@ -86,6 +90,10 @@ $count = \elgg_get_entities([
 	 * @return Result Instance of \Elgg\Upgrade\Result
 	 */
 	public function run(Result $result, $offset): Result {
+		foreach ($this->staleUpgradeEntities() as $stale) {
+			$stale->delete();
+			$result->addSuccesses();
+		}
 
 $entities = \elgg_get_entities([
 			'types' => 'object',
@@ -147,5 +155,24 @@ $entities = \elgg_get_entities([
 		}
 
 		return $result;
+	}
+
+	/**
+	 * Upgrade records left behind by the invalid 11-digit version. Elgg can
+	 * neither run nor complete them, so they stay pending until removed.
+	 *
+	 * @return \ElggEntity[]
+	 */
+	private function staleUpgradeEntities(): array {
+		return \elgg_call(ELGG_IGNORE_ACCESS, function () {
+			return \elgg_get_entities([
+				'type' => 'object',
+				'subtype' => 'elgg_upgrade',
+				'metadata_name_value_pairs' => [
+					['name' => 'id', 'value' => ['hypenotifications:20180308000', 'hypeNotifications:20180308000']],
+				],
+				'limit' => 0,
+			]);
+		});
 	}
 }
