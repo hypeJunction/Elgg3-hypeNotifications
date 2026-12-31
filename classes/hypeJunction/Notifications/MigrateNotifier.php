@@ -50,8 +50,9 @@ class MigrateNotifier extends AsynchronousUpgrade {
 	 * @return bool
 	 */
 	public function needsIncrementOffset(): bool {
-		// run() deletes what it migrates, so the remaining count is the progress.
-		return false;
+		// Counting processed items guarantees the loop ends even if an item can be
+		// neither migrated nor deleted.
+		return true;
 	}
 
 	/**
@@ -87,7 +88,7 @@ class MigrateNotifier extends AsynchronousUpgrade {
 		$entities = \elgg_get_entities([
 			'types' => 'object',
 			'subtypes' => 'notification',
-			'offset' => $offset,
+			// No offset: migrated items are deleted, so the next batch starts at the top.
 		]);
 
 		foreach ($entities as $entity) {
