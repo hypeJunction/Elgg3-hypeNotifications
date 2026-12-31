@@ -50,7 +50,7 @@ class MigratePluginId extends AsynchronousUpgrade {
 			return $result;
 		}
 
-		$settings = $old->getAllPrivateSettings();
+		$settings = $old->getAllSettings();
 		foreach ($settings as $name => $value) {
 			if ($name === \ElggPlugin::PRIORITY_SETTING_NAME) {
 				continue;
